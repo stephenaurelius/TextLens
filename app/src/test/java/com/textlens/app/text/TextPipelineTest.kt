@@ -1,0 +1,110 @@
+package com.textlens.app.text
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.Typeface
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.Random
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class TextPipelineTest {
+
+    private val bg = Color.rgb(238, 228, 206)
+    private val ink = Color.rgb(20, 40, 110)
+
+    private fun sample(family: String, weight: Int, italic: Boolean, text: String, angle: Float = 0f): Pair<Bitmap, TextRegion> {
+        val bmp = Bitmap.createBitmap(900, 300, Bitmap.Config.ARGB_8888)
+        val rnd = Random(1)
+        val px = IntArray(bmp.width * bmp.height) {
+            val n = (rnd.nextGaussian() * 3).toInt()
+            Color.rgb(Color.red(bg) + n, Color.green(bg) + n, Color.blue(bg) + n)
+        }
+        bmp.setPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(Typeface.create(family, Typeface.NORMAL), weight, italic)
+            textSize = 80f
+            color = ink
+        }
+        val b = Rect()
+        paint.getTextBounds(text, 0, text.length, b)
+        val cx = 450f
+        val cy = 150f
+        Canvas(bmp).apply {
+            translate(cx, cy)
+            rotate(angle)
+            drawText(text, -b.exactCenterX(), -b.exactCenterY(), paint)
+        }
+        // Simulates the slightly loose line box returned by OCR.
+        return bmp to TextRegion(0, text, cx, cy, b.width() + 10f, b.height() + 12f, angle)
+    }
+
+    private fun fonts() = FontLibrary(RuntimeEnvironment.getApplication()).all()
+
+    @Test
+    fun matchesFontWeightSizeAndColor() {
+        val (bmp, region) = sample("serif", 700, false, "Grand Opening Sale")
+        val (style, anchor) = StyleAnalyzer.analyze(bmp, region, fonts())
+        assertEquals("serif", style.fontId)
+        assertTrue("weight ${style.weight}", style.weight >= 600)
+        assertTrue("size ${style.textSize}", abs(style.textSize - 80f) < 8f)
+        assertTrue("color ${Integer.toHexString(style.color)}", ColorMath.distance(style.color, ink) < 40f)
+        assertTrue("bg ${Integer.toHexString(anchor.bgColor)}", ColorMath.distance(anchor.bgColor, bg) < 15f)
+    }
+
+    @Test
+    fun distinguishesMonospaceAndItalic() {
+        val (monoBmp, monoRegion) = sample("monospace", 400, false, "Invoice 2026-0042")
+        assertEquals("monospace", StyleAnalyzer.analyze(monoBmp, monoRegion, fonts()).first.fontId)
+
+        val (itBmp, itRegion) = sample("sans-serif", 400, true, "Limited Edition")
+        val style = StyleAnalyzer.analyze(itBmp, itRegion, fonts()).first
+        assertTrue("italic not detected: $style", style.italic)
+    }
+
+    @Test
+    fun replacingWithShorterTextErasesOldInk() {
+        val angle = 8f
+        val (bmp, region) = sample("sans-serif", 400, false, "Hello wonderful world", angle)
+        val fonts = fonts()
+        val (style, anchor) = StyleAnalyzer.analyze(bmp, region, fonts)
+        val edited = region.copy(text = "Hi", style = style, autoStyle = style, anchor = anchor)
+        val out = TextRenderer.render(bmp, listOf(edited), fonts)
+
+        val rad = Math.toRadians(angle.toDouble())
+        fun at(lx: Float, ly: Float): Int {
+            val x = (region.cx + lx * cos(rad) - ly * sin(rad)).toInt()
+            val y = (region.cy + lx * sin(rad) + ly * cos(rad)).toInt()
+            return out.getPixel(x, y)
+        }
+
+        // Right half of the old line must now be plain background.
+        var leftover = 0
+        for (t in 0 until 200) for (v in -25..25 step 5) {
+            val lx = region.width * 0.1f + t * (region.width * 0.38f / 200f)
+            if (ColorMath.distance(at(lx, v.toFloat()), bg) > 60f) leftover++
+        }
+        assertEquals("leftover ink pixels", 0, leftover)
+
+        // New text drawn at the original start position.
+        var drawn = 0
+        for (t in 0 until 120) for (v in -30..30 step 3) {
+            if (ColorMath.distance(at(anchor.left + t, v.toFloat()), ink) < 60f) drawn++
+        }
+        assertTrue("new text not drawn ($drawn)", drawn > 50)
+    }
+}
