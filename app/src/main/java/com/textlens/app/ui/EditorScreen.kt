@@ -57,9 +57,6 @@ fun EditorScreen(vm: EditorViewModel) {
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         if (ok) cameraUri?.let(vm::loadImage)
     }
-    val pickFont = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let(vm::importFont)
-    }
 
     LaunchedEffect(vm.message) {
         vm.message?.let {
@@ -160,7 +157,6 @@ fun EditorScreen(vm: EditorViewModel) {
             onApply = vm::applyDraft,
             onCancel = vm::cancelDraft,
             onReset = vm::resetDraft,
-            onImportFont = { pickFont.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")) },
         )
     }
 }

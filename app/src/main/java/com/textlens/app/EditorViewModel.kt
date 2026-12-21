@@ -14,7 +14,6 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.textlens.app.io.ImageLoader
 import com.textlens.app.io.ImageSaver
 import com.textlens.app.text.FontLibrary
-import com.textlens.app.text.FontOption
 import com.textlens.app.text.StyleAnalyzer
 import com.textlens.app.text.TextRegion
 import com.textlens.app.text.TextRenderer
@@ -28,9 +27,8 @@ import kotlinx.coroutines.withContext
 class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    private val fontLibrary = FontLibrary(app)
 
-    var fonts by mutableStateOf(fontLibrary.all()); private set
+    val fonts = FontLibrary.all()
     var original by mutableStateOf<Bitmap?>(null); private set
     var rendered by mutableStateOf<Bitmap?>(null); private set
     var regions by mutableStateOf<List<TextRegion>>(emptyList()); private set
@@ -130,19 +128,6 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 message = "Save failed: ${e.message ?: e.javaClass.simpleName}"
             } finally {
                 busy = null
-            }
-        }
-    }
-
-    fun importFont(uri: Uri) {
-        viewModelScope.launch {
-            try {
-                val font: FontOption = withContext(Dispatchers.IO) { fontLibrary.import(uri) }
-                fonts = fontLibrary.all()
-                draft?.let { d -> d.style?.let { updateDraft(d.copy(style = it.copy(fontId = font.id))) } }
-                message = "Font \"${font.label}\" added"
-            } catch (e: Exception) {
-                message = "Could not import font: ${e.message ?: e.javaClass.simpleName}"
             }
         }
     }

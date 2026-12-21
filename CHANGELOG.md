@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.1] - 2026-12-21
+### Fixed
+- Edited text no longer changes size, weight or style: the edit sheet now only changes the words, and everything else is kept from the photo.
+- Text size was measured too large when noise or a neighbouring line was close to the edited line.
+- Regular text (especially serif and monospace) was detected as bold.
+- Word spacing in the photo is now measured and kept, so the font is matched correctly and redrawn words sit where the original words were.
+
+### Removed
+- Manual font, weight, size, width, italic, alignment and color controls.
+- Custom font import.
+
 ## [1.0.0] - 2026-12-21
 ### Added
 - Pick an image from the gallery or take a photo with the camera.

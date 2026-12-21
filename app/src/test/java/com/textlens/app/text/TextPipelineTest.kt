@@ -1,6 +1,7 @@
 package com.textlens.app.text
 
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,7 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.Random
@@ -53,7 +53,7 @@ class TextPipelineTest {
         return bmp to TextRegion(0, text, cx, cy, b.width() + 10f, b.height() + 12f, angle)
     }
 
-    private fun fonts() = FontLibrary(RuntimeEnvironment.getApplication()).all()
+    private fun fonts() = FontLibrary.all()
 
     @Test
     fun matchesFontWeightSizeAndColor() {
@@ -106,5 +106,45 @@ class TextPipelineTest {
             if (ColorMath.distance(at(anchor.left + t, v.toFloat()), ink) < 60f) drawn++
         }
         assertTrue("new text not drawn ($drawn)", drawn > 50)
+    }
+
+    /**
+     * Regular weights must not be read as bold, and a noisy, slightly blurred photo with another
+     * line just above must not inflate the size: these made redrawn text look bigger or heavier.
+     */
+    @Test
+    fun keepsOriginalSizeAndWeight() {
+        val cases = listOf("serif" to 400, "monospace" to 400, "sans-serif" to 300, "sans-serif" to 700)
+        for ((family, weight) in cases) for (hard in listOf(false, true)) {
+            val text = "Chapter two: the river 42"
+            val bmp = Bitmap.createBitmap(1100, 300, Bitmap.Config.ARGB_8888)
+            val rnd = Random(3)
+            val sigma = if (hard) 7.0 else 2.0
+            val px = IntArray(bmp.width * bmp.height) {
+                val n = (rnd.nextGaussian() * sigma).toInt()
+                Color.rgb((Color.red(bg) + n).coerceIn(0, 255), (Color.green(bg) + n).coerceIn(0, 255), (Color.blue(bg) + n).coerceIn(0, 255))
+            }
+            bmp.setPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = Typeface.create(Typeface.create(family, Typeface.NORMAL), weight, false)
+                textSize = 64f
+                color = ink
+                if (hard) maskFilter = BlurMaskFilter(1.2f, BlurMaskFilter.Blur.NORMAL)
+            }
+            val b = Rect()
+            paint.getTextBounds(text, 0, text.length, b)
+            val canvas = Canvas(bmp)
+            canvas.drawText(text, 60f, 180f, paint)
+            if (hard) canvas.drawText("Neighbour line above gjpq", 60f, 180f + b.top - 18f, paint)
+            b.offset(60, 180)
+            val region = TextRegion(0, text, b.exactCenterX(), b.exactCenterY(), b.width() + 16f, b.height() + 14f, 0f)
+
+            val style = StyleAnalyzer.analyze(bmp, region, fonts()).first
+            val case = "$family w$weight hard=$hard -> $style"
+            assertEquals(case, family, style.fontId)
+            assertEquals(case, weight, style.weight)
+            assertEquals(case, 64f, style.textSize, 3f)
+            assertEquals(case, 1f, style.scaleX, 0.08f)
+        }
     }
 }

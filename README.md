@@ -8,15 +8,15 @@ Android app to pick or take a photo, detect the text in it, and replace that tex
 - **Style matching**: for the tapped line the app measures the ink and picks the closest font:
   - background and text color (median background, Otsu ink threshold)
   - exact ink bounds, so the new text sits at the same baseline, angle (rotated text supported) and left edge
-  - font family, weight (300–900) and italic, chosen by drawing the detected text with every candidate font and keeping the best glyph-shape overlap (IoU)
-  - text size and horizontal width scale
+  - font family and italic, chosen by drawing the detected text with every candidate font and keeping the best glyph-shape overlap
+  - weight (300 to 900), chosen by matching the total amount of ink, so blur and noise do not make regular text look bold
+  - text size, horizontal width scale and word spacing; stray ink from neighbouring lines and noise is ignored
 - **Text removal**: the original letters are erased by rebuilding the background from the pixels around them (fill → smoothing → matching grain), and the new text is drawn on top.
-- **Manual control**: change the text, font, weight, size, width, italic, alignment (left/center/right) and color, with a live preview. Use Reset to go back to the detected values.
-- **Your own fonts**: *Font → Import font file* accepts `.ttf/.otf/.ttc`. If you know (or can find) the exact font in the photo, import it to get a true match. Imported fonts stay available in later sessions.
+- **Edit the words only**: the edit sheet changes the text. Font, size, weight, style, width, spacing and color stay exactly as detected from the photo.
 - **Save**: JPEG written to `Pictures/TextLens` via MediaStore.
 
 ## Limitations (by design, be aware)
-- Exact font identification from a photo isn't possible on-device. Matching picks the closest of the fonts the app has (system fonts plus any you import). For logos and decorative or handwritten fonts, import the real font, or expect a close-but-not-identical look.
+- Exact font identification from a photo isn't possible on-device. Matching picks the closest of the system fonts on the device. For logos and decorative or handwritten fonts, expect a close-but-not-identical look.
 - Editing works per line, not per word, and multi-line edits aren't supported.
 - On busy or textured backgrounds the erased area can look smoothed. Flat or lightly textured backgrounds (documents, signs, posters) give the best results.
 - Perspective distortion (text photographed at a steep angle) is treated as rotation only.
@@ -49,5 +49,5 @@ Every release bumps `versionName` and increments `versionCode` in `app/build.gra
 | `text/StyleAnalyzer.kt` | Color, ink bounds, font/weight/italic/size matching |
 | `text/Inpainter.kt` | Removes the original text and rebuilds the background |
 | `text/TextRenderer.kt` | Draws edited lines at the original baseline/angle |
-| `text/FontLibrary.kt` | System fonts + imported font files |
+| `text/FontLibrary.kt` | System fonts used for matching |
 | `ui/` | Compose screens: zoomable image with line boxes, edit sheet |

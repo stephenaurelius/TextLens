@@ -19,6 +19,8 @@ data class GlyphStyle(
     val scaleX: Float,
     val color: Int,
     val align: TextAlignment = TextAlignment.LEFT,
+    /** Extra px added to every space, matching the word spacing measured in the photo. */
+    val wordSpacing: Float = 0f,
 )
 
 /**

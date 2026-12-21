@@ -18,12 +18,16 @@ object TextRenderer {
         return out
     }
 
+    /** Shared by the analyzer and the renderer so measured and drawn glyphs are identical. */
+    fun textPaint(): Paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
     fun paint(style: GlyphStyle, fonts: List<FontOption>): Paint =
-        Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+        textPaint().apply {
             val font = fonts.firstOrNull { it.id == style.fontId } ?: fonts.first()
             typeface = font.typeface(style.weight, style.italic)
             textSize = style.textSize
             textScaleX = style.scaleX
+            wordSpacing = style.wordSpacing
             color = style.color
         }
 
