@@ -53,7 +53,7 @@ class TextPipelineTest {
         return bmp to TextRegion(0, text, cx, cy, b.width() + 10f, b.height() + 12f, angle)
     }
 
-    private fun fonts() = FontLibrary.all()
+    private fun fonts() = FontLibrary.all(org.robolectric.RuntimeEnvironment.getApplication())
 
     @Test
     fun matchesFontWeightSizeAndColor() {
@@ -145,6 +145,54 @@ class TextPipelineTest {
             assertEquals(case, weight, style.weight)
             assertEquals(case, 64f, style.textSize, 3f)
             assertEquals(case, 1f, style.scaleX, 0.08f)
+        }
+    }
+
+    /**
+     * Small, tightly spaced printed lines (like a receipt) with text printed sideways right next
+     * to them: every line must get the same font, weight, slant and size as the print.
+     */
+    @Test
+    fun smallPrintedLinesShareOneStyle() {
+        val fonts = fonts()
+        val typewriter = fonts.first { it.id == "typewriter" }
+        val lines = listOf("RHOMUZ 2MG FCT 30 S", "Procode: 0108714", "Qty: 60", "Price: 2.625", "PANADOL CAPLET X 10", "Total: 157.500")
+        val bmp = Bitmap.createBitmap(500, 220, Bitmap.Config.ARGB_8888)
+        val rnd = Random(5)
+        val px = IntArray(bmp.width * bmp.height) {
+            val n = (rnd.nextGaussian() * 4).toInt()
+            Color.rgb((Color.red(bg) + n).coerceIn(0, 255), (Color.green(bg) + n).coerceIn(0, 255), (Color.blue(bg) + n).coerceIn(0, 255))
+        }
+        bmp.setPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        val canvas = Canvas(bmp)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = typewriter.typeface(400, false)
+            textSize = 20f
+            color = ink
+        }
+        val regions = lines.mapIndexed { i, text ->
+            val b = Rect()
+            paint.getTextBounds(text, 0, text.length, b)
+            val y = 40f + i * 21f
+            canvas.drawText(text, 40f, y, paint)
+            b.offset(40, y.toInt())
+            TextRegion(i, text, b.exactCenterX(), b.exactCenterY(), b.width() + 6f, b.height() + 6f, 0f)
+        }
+        canvas.save()
+        canvas.rotate(90f, 18f, 40f)
+        canvas.drawText("Customer Care 0811 1911 3338", 18f, 40f, paint)
+        canvas.restore()
+
+        val styles = regions.map { StyleAnalyzer.analyze(bmp, it, fonts, regions).first }
+        val first = styles.first()
+        for (s in styles) {
+            val case = "$s vs $first"
+            assertEquals(case, "typewriter", s.fontId)
+            assertEquals(case, 400, s.weight)
+            assertEquals(case, false, s.italic)
+            assertEquals(case, first.textSize, s.textSize, 0.01f)
+            assertEquals(case, 20f, s.textSize, 2f)
+            assertEquals(case, 1f, s.scaleX, 0.1f)
         }
     }
 }

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.2] - 2026-12-21
+### Fixed
+- Small printed text (receipts, labels) got a different font and size on every line. Nearby lines of the same height are now measured together and share one font, size, weight and width.
+- Upright text could be detected as italic.
+- Text printed beside a line (for example vertical text at the edge of a receipt) affected the measured size and weight, and could cut off the last character.
+- Text height on small print is fitted by overlap with the photo, so redrawn letters keep the original height.
+- Background color was estimated too dark next to dense text, leaving a grey patch after erasing.
+
+### Added
+- Bundled typewriter font (Courier Prime, SIL Open Font License) for receipts and similar print.
 ## [1.0.1] - 2026-12-21
 ### Fixed
 - Edited text no longer changes size, weight or style: the edit sheet now only changes the words, and everything else is kept from the photo.

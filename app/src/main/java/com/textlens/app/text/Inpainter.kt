@@ -45,6 +45,7 @@ object Inpainter {
         val inside = BooleanArray(n)
         val ink = BooleanArray(n)
         var insideCount = 0
+        var inkCount = 0
         val lowThreshold = anchor.threshold * 0.6f
         for (y in 0 until h) for (x in 0 until w) {
             val dx = left + x + 0.5f - region.cx
@@ -55,19 +56,19 @@ object Inpainter {
                 val i = y * w + x
                 inside[i] = true
                 insideCount++
-                if (ColorMath.distance(src[i], anchor.bgColor) > lowThreshold) ink[i] = true
+                if (ColorMath.distance(src[i], anchor.bgColor) > lowThreshold) {
+                    ink[i] = true
+                    inkCount++
+                }
             }
         }
 
         val radius = max(1, (region.height * 0.08f).roundToInt())
         var mask = dilate(ink, w, h, radius)
-        var masked = 0
-        for (i in 0 until n) {
-            mask[i] = mask[i] && inside[i]
-            if (mask[i]) masked++
-        }
+        for (i in 0 until n) mask[i] = mask[i] && inside[i]
         // Busy/gradient background: the ink mask is unreliable, so rebuild the whole box.
-        if (masked > insideCount * 0.7f) mask = inside.copyOf()
+        // Judged on the raw ink, since dilation alone covers most of a box of small dense text.
+        if (inkCount > insideCount * 0.6f) mask = inside.copyOf()
 
         fill(dst, mask, w, h, anchor.bgColor)
         target.setPixels(dst, 0, w, left, top, w, h)

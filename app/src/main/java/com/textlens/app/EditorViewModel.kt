@@ -28,7 +28,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
-    val fonts = FontLibrary.all()
+    val fonts = FontLibrary.all(app)
     var original by mutableStateOf<Bitmap?>(null); private set
     var rendered by mutableStateOf<Bitmap?>(null); private set
     var regions by mutableStateOf<List<TextRegion>>(emptyList()); private set
@@ -74,8 +74,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 busy = "Matching font…"
                 try {
                     val fontsNow = fonts
+                    val others = regions
                     val (style, anchor) = withContext(Dispatchers.Default) {
-                        StyleAnalyzer.analyze(bitmap, current, fontsNow)
+                        StyleAnalyzer.analyze(bitmap, current, fontsNow, others)
                     }
                     current = current.copy(style = style, autoStyle = style, anchor = anchor)
                     replace(current)
