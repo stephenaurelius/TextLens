@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import com.textlens.app.text.TextRegion
 
 /** Shows the image fitted to the screen with pinch-zoom/pan and tappable text-line boxes. */
@@ -90,7 +91,7 @@ fun ZoomableImage(
             )
             if (showBoxes) {
                 Canvas(Modifier.fillMaxSize()) {
-                    val stroke = Stroke(width = 2f / scale)
+                    val stroke = Stroke(width = 1.5.dp.toPx() / scale, join = StrokeJoin.Round)
                     regions.forEach { region ->
                         val pts = region.corners()
                         val path = Path().apply {
@@ -99,11 +100,11 @@ fun ZoomableImage(
                             close()
                         }
                         val color = when {
-                            region.id == selectedId -> Color(0xFFFF9800)
-                            region.edited -> Color(0xFF4CAF50)
-                            else -> Color(0xFF2196F3)
+                            region.id == selectedId -> Palette.Selected
+                            region.edited -> Palette.Edited
+                            else -> Palette.Accent
                         }
-                        drawPath(path, color.copy(alpha = 0.18f))
+                        drawPath(path, color.copy(alpha = 0.12f))
                         drawPath(path, color, style = stroke)
                     }
                 }

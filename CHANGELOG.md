@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.0.3] - 2026-12-23
+### Changed
+- New light, minimal design: soft neutral background, charcoal primary buttons and a single blue accent.
+- New app icon: a picture with a pencil.
+- Clean line icons, a floating toolbar (Gallery, Camera, show/hide boxes, Revert) and a Save button in the top bar.
+- Redesigned start screen and edit sheet; the edit sheet shows the kept style (font, weight, size) as small labels.
+- Hint shown on the image ("Tap a highlighted line to edit it", or when no text is found).
+- The app always uses the light theme, independent of wallpaper colors.
 ## [1.0.2] - 2026-12-21
 ### Fixed
 - Small printed text (receipts, labels) got a different font and size on every line. Nearby lines of the same height are now measured together and share one font, size, weight and width.

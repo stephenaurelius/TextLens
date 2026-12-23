@@ -14,6 +14,7 @@ Android app to pick or take a photo, detect the text in it, and replace that tex
 - **Text removal**: the original letters are erased by rebuilding the background from the pixels around them (fill → smoothing → matching grain), and the new text is drawn on top.
 - **Edit the words only**: the edit sheet changes the text. Font, size, weight, style, width, spacing and color stay exactly as detected from the photo.
 - **Save**: JPEG written to `Pictures/TextLens` via MediaStore.
+- **Design**: light, minimal interface with line icons and a floating toolbar.
 
 ## Limitations (by design, be aware)
 - Exact font identification from a photo isn't possible on-device. Matching picks the closest of the system fonts on the device plus a bundled typewriter font (Courier Prime, for receipts and printed slips). For logos and decorative or handwritten fonts, expect a close-but-not-identical look.
@@ -50,7 +51,7 @@ Every release bumps `versionName` and increments `versionCode` in `app/build.gra
 | `text/Inpainter.kt` | Removes the original text and rebuilds the background |
 | `text/TextRenderer.kt` | Draws edited lines at the original baseline/angle |
 | `text/FontLibrary.kt` | System fonts and the bundled typewriter font used for matching |
-| `ui/` | Compose screens: zoomable image with line boxes, edit sheet |
+| `ui/` | Compose screens and light theme: zoomable image with line boxes, toolbar, edit sheet |
 
 ## Third-party fonts
 Courier Prime (Alan Dague-Greene), licensed under the SIL Open Font License 1.1. See `app/src/main/assets/fonts/CourierPrime-OFL.txt`.

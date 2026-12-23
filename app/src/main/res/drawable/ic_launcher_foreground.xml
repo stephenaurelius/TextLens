@@ -3,7 +3,40 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Picture frame -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,34h40v9h-15.5v31h-9v-31h-15.5z" />
+        android:pathData="M36,33h32a6,6 0 0 1 6,6v26a6,6 0 0 1 -6,6h-32a6,6 0 0 1 -6,-6v-26a6,6 0 0 1 6,-6z"
+        android:strokeWidth="3.6"
+        android:strokeColor="#1F2937"
+        android:strokeLineJoin="round" />
+    <!-- Mountains -->
+    <path
+        android:pathData="M31.8,64l10.2,-10.5l8,8l5,-5l7,7"
+        android:strokeWidth="3.6"
+        android:strokeColor="#1F2937"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Sun -->
+    <path
+        android:fillColor="#1F2937"
+        android:pathData="M61,44m-3.6,0a3.6,3.6 0 1 0 7.2,0a3.6,3.6 0 1 0 -7.2,0" />
+    <!-- Gap around the pencil so it reads as a separate shape -->
+    <path
+        android:fillColor="#F3F5FA"
+        android:strokeColor="#F3F5FA"
+        android:strokeWidth="6"
+        android:strokeLineJoin="round"
+        android:pathData="M57,81l1.6,-7.6l18.4,-18.4a3.4,3.4 0 0 1 4.8,0l1.2,1.2a3.4,3.4 0 0 1 0,4.8l-18.4,18.4z" />
+    <!-- Pencil body -->
+    <path
+        android:fillColor="#4F6BED"
+        android:pathData="M58.6,73.4l18.4,-18.4a3.4,3.4 0 0 1 4.8,0l1.2,1.2a3.4,3.4 0 0 1 0,4.8l-18.4,18.4z" />
+    <!-- Band near the eraser end -->
+    <path
+        android:fillColor="#C7D2FE"
+        android:pathData="M73.6,58.4l3.4,-3.4a3.4,3.4 0 0 1 4.8,0l1.2,1.2a3.4,3.4 0 0 1 0,4.8l-3.4,3.4z" />
+    <!-- Tip -->
+    <path
+        android:fillColor="#1F2937"
+        android:pathData="M57,81l1.6,-7.6l6,6z" />
 </vector>
